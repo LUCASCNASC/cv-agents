@@ -2,6 +2,8 @@
 
 Este arquivo é o **repositório cumulativo de inteligência de entrevistas e formulários de candidatura** (Gupy, Greenhouse, Workday, Lever, LinkedIn, etc.). O agente consulta este arquivo para reutilizar e re-adaptar respostas de alto impacto com base no modelo STAR, mantendo a consistência e acelerando novas candidaturas.
 
+> **Aviso de evidência:** respostas neste arquivo são rascunhos, não fonte da verdade. Antes de reutilizar uma afirmação, valide-a em `career-knowledge.md` ou peça confirmação explícita ao usuário. Não reutilize métricas, responsabilidades ou resultados apenas porque já aparecem neste banco.
+
 ---
 
 ## 📌 Categorias de Questões

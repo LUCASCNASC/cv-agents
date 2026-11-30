@@ -9,13 +9,35 @@ Uso:
 import sys
 import os
 import re
+import html
+import json
 import datetime
 from urllib.parse import urlparse
 from extract_company_info import crawl_company_site
 
+
+NOT_FOUND = "Não identificado nas fontes consultadas."
+
+
 def clean_slug(name):
     slug = re.sub(r"[^\w\s-]", "", name.lower())
     return re.sub(r"[\s_-]+", "-", slug).strip("-")
+
+
+def _html(value):
+    return html.escape(str(value), quote=True)
+
+
+def _markdown(value):
+    text = str(value).replace("\n", " ").replace("\r", " ")
+    return re.sub(r"([\\`*_{}\[\]()#+.!|<>~-])", r"\\\1", text)
+
+
+def _html_list(items):
+    if not items:
+        items = [NOT_FOUND]
+    return "\n".join(f"<li>{_html(item)}</li>" for item in items)
+
 
 def generate_report(url, company_name=None, sector=None):
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,88 +46,111 @@ def generate_report(url, company_name=None, sector=None):
 
     # Extração via Playwright
     data = crawl_company_site(url, company_name)
+    if data.get("error"):
+        raise RuntimeError(f"Falha ao consultar o site {url}: {data['error']}")
+
     name = company_name or data.get("company_name") or "Empresa"
     clean_name = clean_slug(name)
+    if not clean_name:
+        clean_name = "empresa"
 
     company_folder = os.path.join(reports_root, clean_name)
-    os.makedirs(company_folder, exist_ok=True)
 
     today = datetime.date.today()
     valid_until_date = today + datetime.timedelta(days=90)
     today_str = today.strftime("%d/%m/%Y")
     valid_until_str = valid_until_date.strftime("%d/%m/%Y")
-    inferred_sector = sector or "Tecnologia / Serviços Digitais"
-
-    about_text = data.get("meta_description") or (data["headings"][0] if data.get("headings") else f"{name} é uma organização inovadora em seu setor de atuação.")
-    
-    # Tratamento de produtos a partir dos headings e texto
-    products = data.get("headings")[:5] if data.get("headings") else ["Soluções digitais e serviços especializados."]
-    products_html = "\n".join([f"<li><strong>{p}</strong></li>" for p in products])
-
-    # IA e Tecnologia
-    ai_mentions = data.get("tech_ai_mentions")
-    if ai_mentions:
-        ai_overview = f"A {name} destaca tecnologia e soluções digitais no núcleo de sua proposta de valor."
-        ai_html = "\n".join([f"<li>{m}</li>" for m in ai_mentions[:4]])
-    else:
-        ai_overview = f"A {name} opera com forte base em automação, serviços em nuvem e digitalização contínua de processos."
-        ai_html = "<li>Foco em escalabilidade e modernização contínua da stack técnica.</li>\n<li>Adoção de boas práticas ágeis e arquitetura moderna de microsserviços.</li>"
-
-    # Dicas de entrevista
-    interview_tips = [
-        f"Demonstre como sua bagagem técnica ajuda a destravar a missão da {name}.",
-        f"Pergunte ao entrevistador: 'Como o time de engenharia da {name} equilibra velocidade de novas features com qualidade e automação contínua?'",
-        "Conecte seus desafios reais com métricas (redução de tempo, detecção antecipada de bugs) às dores de escala da empresa."
+    sector_value = sector or "Não informado."
+    about_text = data.get("meta_description") or NOT_FOUND
+    headings = data.get("headings", [])[:12]
+    tech_mentions = data.get("tech_ai_mentions", [])[:8]
+    company_url = data.get("url", url)
+    company_url_label = urlparse(company_url).netloc or company_url
+    name_origin = "informado pelo usuário" if company_name else "inferido do domínio do site"
+    technology_overview = (
+        "Menções encontradas no texto da página; não constituem validação independente."
+        if tech_mentions else NOT_FOUND
+    )
+    suggested_questions = [
+        "Quais são os principais produtos e serviços oferecidos atualmente?",
+        "Quais desafios de qualidade e tecnologia são prioritários para a equipe?",
+        "Quais ferramentas, processos e métricas de qualidade são utilizados?"
     ]
-    tips_html = "\n".join([f"<li>{tip}</li>" for tip in interview_tips])
 
     # Injeção no template HTML
     with open(template_path, "r", encoding="utf-8") as f:
         template = f.read()
 
+    html_values = {
+        "{{COMPANY_NAME}}": _html(name),
+        "{{COMPANY_NAME_ORIGIN}}": _html(name_origin),
+        "{{COMPANY_URL}}": _html(company_url),
+        "{{COMPANY_URL_LABEL}}": _html(company_url_label),
+        "{{REPORT_DATE}}": _html(today_str),
+        "{{VALID_UNTIL}}": _html(valid_until_str),
+        "{{TTL_DAYS}}": "90",
+        "{{INDUSTRY_SECTOR}}": _html(sector_value),
+        "{{FOUNDATION_YEAR}}": NOT_FOUND,
+        "{{EMPLOYEE_COUNT}}": NOT_FOUND,
+        "{{LEADERSHIP_NAME}}": NOT_FOUND,
+        "{{BUSINESS_MODEL}}": NOT_FOUND,
+        "{{ABOUT_COMPANY}}": _html(about_text),
+        "{{COMPANY_HISTORY}}": NOT_FOUND,
+        "{{CURRENT_MOMENT_BULLETS}}": _html_list([NOT_FOUND]),
+        "{{PRODUCTS_BULLETS}}": _html_list(headings),
+        "{{TECH_AND_AI_OVERVIEW}}": _html(technology_overview),
+        "{{TECH_AND_AI_BULLETS}}": _html_list(tech_mentions),
+        "{{CLIENTS_AND_PARTNERS_BULLETS}}": _html_list([NOT_FOUND]),
+        "{{INTERVIEW_TIPS}}": _html_list(suggested_questions)
+    }
     html_content = template
-    html_content = html_content.replace("{{COMPANY_NAME}}", name)
-    html_content = html_content.replace("{{COMPANY_URL}}", data.get("url", url))
-    html_content = html_content.replace("{{COMPANY_URL_LABEL}}", urlparse(data.get("url", url)).netloc)
-    html_content = html_content.replace("{{REPORT_DATE}}", today_str)
-    html_content = html_content.replace("{{VALID_UNTIL}}", valid_until_str)
-    html_content = html_content.replace("{{TTL_DAYS}}", "90")
-    html_content = html_content.replace("{{INDUSTRY_SECTOR}}", inferred_sector)
-    html_content = html_content.replace("{{FOUNDATION_YEAR}}", "Consolidada no mercado")
-    html_content = html_content.replace("{{EMPLOYEE_COUNT}}", "Em expansão")
-    html_content = html_content.replace("{{LEADERSHIP_NAME}}", "Diretoria & C-Level")
-    html_content = html_content.replace("{{BUSINESS_MODEL}}", "Digital / B2B & B2C")
-    html_content = html_content.replace("{{ABOUT_COMPANY}}", about_text)
-    html_content = html_content.replace("{{COMPANY_HISTORY}}", f"Fundada com a proposta de transformar seu setor, a {name} vem expandindo sua atuação através de inovação contínua e foco na experiência de seus usuários e parceiros.")
-    html_content = html_content.replace("{{CURRENT_MOMENT_BULLETS}}", f"<li>Foco em expansão de clientes e consolidação de produtos digitais.</li>\n<li>Fortalecimento dos times de tecnologia e engenharia.</li>")
-    html_content = html_content.replace("{{PRODUCTS_BULLETS}}", products_html)
-    html_content = html_content.replace("{{TECH_AND_AI_OVERVIEW}}", ai_overview)
-    html_content = html_content.replace("{{TECH_AND_AI_BULLETS}}", ai_html)
-    html_content = html_content.replace("{{CLIENTS_AND_PARTNERS_BULLETS}}", f"<li>Ecossistema de parceiros estratégicos e base sólida de clientes no setor de {inferred_sector}.</li>")
-    html_content = html_content.replace("{{INTERVIEW_TIPS}}", tips_html)
+    for placeholder, value in html_values.items():
+        html_content = html_content.replace(placeholder, value)
+    unresolved = re.findall(r"\{\{[A-Z_]+\}\}", html_content)
+    if unresolved:
+        raise ValueError(f"Placeholders não substituídos no template: {', '.join(unresolved)}")
 
     # Gravar HTML do Report
     report_html_path = os.path.join(company_folder, "company-report.html")
+    report_md_path = os.path.join(company_folder, "company-report.md")
+    markdown_values = {
+        "company": json.dumps(name, ensure_ascii=False),
+        "website": json.dumps(company_url, ensure_ascii=False),
+        "generated_at": json.dumps(today.isoformat()),
+        "valid_until": json.dumps(valid_until_date.isoformat()),
+        "sector": json.dumps(sector_value, ensure_ascii=False)
+    }
+    markdown_content = (
+        "---\n"
+        + "\n".join(f"{key}: {value}" for key, value in markdown_values.items())
+        + "\nttl_days: 90\n---\n\n"
+        + f"# Dossiê Estratégico: {_markdown(name)}\n\n"
+        + f"- **Fonte consultada:** {_markdown(company_url)}\n"
+        + f"- **Identificação da empresa:** nome {name_origin}\n"
+        + f"- **Data de análise:** {today_str}\n"
+        + f"- **Validade:** até {valid_until_str} (90 dias)\n"
+        + f"- **Setor:** {_markdown(sector_value)}"
+        + (" (informado pelo usuário)" if sector else "") + "\n\n"
+        + "Informações não localizadas são marcadas explicitamente. O conteúdo do site é uma fonte não verificada; confirme os dados antes de utilizá-los em uma candidatura.\n\n"
+        + f"## 1. Descrição da página\n{_markdown(about_text)}\n\n"
+        + "## 2. Títulos encontrados na página (não classificados como produtos)\n"
+        + ("\n".join(f"- {_markdown(item)}" for item in headings) if headings else f"- {NOT_FOUND}") + "\n\n"
+        + f"## 3. Menções a tecnologia identificadas na página\n{_markdown(technology_overview)}\n\n"
+        + ("\n".join(f"- {_markdown(item)}" for item in tech_mentions) if tech_mentions else "") + "\n\n"
+        + "## 4. Informações não identificadas\n"
+        + f"- História: {NOT_FOUND}\n"
+        + f"- Momento atual e notícias: {NOT_FOUND}\n"
+        + f"- Clientes e parceiros: {NOT_FOUND}\n"
+        + f"- Fundação, porte, liderança e modelo de negócio: {NOT_FOUND}\n\n"
+        + "## 5. Perguntas sugeridas para validação na entrevista\n"
+        + "\n".join(f"- {_markdown(question)}" for question in suggested_questions) + "\n"
+    )
+
+    os.makedirs(company_folder, exist_ok=True)
     with open(report_html_path, "w", encoding="utf-8") as f:
         f.write(html_content)
-
-    # Gravar Markdown do Report com Metadados Frontmatter (para controle de TTL)
-    report_md_path = os.path.join(company_folder, "company-report.md")
     with open(report_md_path, "w", encoding="utf-8") as f:
-        f.write(f"---\n")
-        f.write(f'company: "{name}"\n')
-        f.write(f'website: "{url}"\n')
-        f.write(f'generated_at: "{today.isoformat()}"\n')
-        f.write(f'valid_until: "{valid_until_date.isoformat()}"\n')
-        f.write(f'ttl_days: 90\n')
-        f.write(f'sector: "{inferred_sector}"\n')
-        f.write(f"---\n\n")
-        f.write(f"# Dossiê Estratégico: {name}\n\n")
-        f.write(f"- **Website:** {url}\n- **Data de Análise:** {today_str}\n- **Validade do Dossiê:** Até {valid_until_str} (Ciclo de 90 dias)\n- **Setor:** {inferred_sector}\n\n")
-        f.write(f"## 1. Visão Geral\n{about_text}\n\n")
-        f.write(f"## 2. Produtos & Soluções\n" + "\n".join([f"- {p}" for p in products]) + "\n\n")
-        f.write(f"## 3. Tecnologia & IA\n{ai_overview}\n\n")
-        f.write(f"## 4. Dicas para a Entrevista\n" + "\n".join([f"- {t}" for t in interview_tips]) + "\n")
+        f.write(markdown_content)
 
     # Compilar PDF via Chromium
     report_pdf_path = os.path.join(company_folder, "company-report.pdf")

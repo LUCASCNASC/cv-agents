@@ -7,6 +7,16 @@ description: Passo 2 do fluxo. Adapta o currículo com base na vaga informada e 
 
 Este comando é o **Passo 2** do fluxo estratégico de candidaturas. Ele consome o contexto de inteligência gerado no **Passo 1 (`/company-report`)**, cruza com os dados factuais do candidato ([`career-knowledge.md`](../../../career-knowledge.md)) e gera um kit de candidatura cirúrgico dentro de **`reports/<empresa>/`**.
 
+### Regra bloqueante de evidência factual
+- Afirmações sobre a carreira só podem vir de `career-knowledge.md` ou de fatos que o usuário confirmar explicitamente. A vaga, o relatório da empresa, uma resposta anterior gerada por IA ou um currículo antigo não são prova de experiência.
+- Antes de redigir, monte uma matriz interna **requisito da vaga → evidência factual → status** (`comprovado`, `parcial`, `não comprovado`). Não transforme requisito não comprovado em experiência.
+- Não transfira uma tecnologia, responsabilidade ou métrica de uma empresa/período para outra experiência. Preserve o contexto e o resultado exatos da fonte.
+- Não invente métricas nem force resultado quantificado em todos os bullets. Sem métrica comprovada, escreva apenas o resultado qualitativo documentado.
+- Fatos sobre a empresa devem apontar para fonte e data no dossiê. Separe fatos da fonte, inferências e perguntas sugeridas. Não use inferência como afirmação factual no pitch.
+- Se um formulário exigir uma resposta sobre dado ausente, deixe a lacuna explícita e solicite confirmação ao usuário; não preencha por plausibilidade.
+- Salve respostas novas em `questions-bank.md` somente após verificar a fidelidade factual e obter confirmação do usuário.
+- Inclua `fact-check.md` no pacote da vaga: liste as afirmações materiais do currículo e das respostas, a fonte factual do candidato e o status (`confirmado`, `omitido` ou `aguardando confirmação`). Não marque como confirmado algo derivado somente da vaga, do relatório da empresa ou do banco de respostas.
+
 ---
 
 ## 🚀 Como Acionar
@@ -61,7 +71,7 @@ Uma mesma empresa pode abrir diferentes posições ou republicar a mesma vaga:
 Ao compilar o currículo e os artefatos, o agente aplica as regras dos **motores de triagem por IA (LLMs e ATS modernos)**:
 - **Hard Filters Explícitos:** Localização/modelo remoto, senioridade e stack mandatória aparecem de forma clara e legível no cabeçalho e resumo.
 - **Co-ocorrência Semântica:** Palavras-chave exigidas são inseridas contextualizadas na experiência prática (ex.: *Playwright + CI/CD + Page Object Model*), evitando repetições artificiais (*keyword stuffing*).
-- **Fórmula de Impacto (Google X-Y-Z / STAR):** Cada bullet de experiência deve conter *Verbo de Ação + Contexto Técnico + Resultado Quantificado* (ex.: *50% de redução no tempo de regressão*, *24x aumento de vendas*).
+- **Estrutura de impacto (STAR):** Quando houver evidência, use *Ação + Contexto + Resultado*. Métricas como 50% ou 24x só podem ser usadas no contexto de experiência em que estão documentadas. Não force um número em cada bullet.
 
 | Seção do Entregável | Como o `company-report` é Utilizado | Regra de Zero Alucinação |
 |---|---|---|
@@ -91,7 +101,8 @@ reports/<empresa>/
         ├── pitch-linkedin.md           # Mensagem cirúrgica para o recrutador
         ├── screening-questions.md       # Respostas inteligentes a perguntas da vaga
         ├── interview-prep.md           # Cruzamento de cases STAR com as dores da empresa
-        └── ats-audit.md                # Relatório de pontuação ATS e palavras-chave
+        ├── ats-audit.md                # Relatório heurístico de palavras-chave e lacunas
+        └── fact-check.md               # Rastreabilidade factual do currículo e das respostas
 ```
 
 ---
@@ -99,5 +110,6 @@ reports/<empresa>/
 ## 📋 Atualização Automática de Status
 
 Após a compilação do PDF:
-1. Registra a vaga no [`applications-tracker.md`](../../../applications-tracker.md) com status `Pronto para Envio` e link para o PDF gerado.
-2. Salva novas respostas formuladas em [`questions-bank.md`](../../../questions-bank.md).
+1. Confere `fact-check.md`; afirmações aguardando confirmação não podem aparecer no currículo ou em respostas finais.
+2. Registra a vaga no [`applications-tracker.md`](../../../applications-tracker.md) com status `Pronto para Envio` e link para o PDF gerado.
+3. Salva novas respostas em [`questions-bank.md`](../../../questions-bank.md) somente após verificar a fidelidade factual e obter confirmação do usuário.

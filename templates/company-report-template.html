@@ -225,45 +225,46 @@
         <span class="meta-item">🌐 <a href="{{COMPANY_URL}}" target="_blank">{{COMPANY_URL_LABEL}}</a></span>
         <span class="meta-item">📅 {{REPORT_DATE}}</span>
         <span class="meta-item">⏳ Validade: <strong>{{VALID_UNTIL}} ({{TTL_DAYS}} dias)</strong></span>
-        <span class="meta-item">🏷️ Setor: <strong>{{INDUSTRY_SECTOR}}</strong></span>
+        <span class="meta-item">🏷️ Setor informado: <strong>{{INDUSTRY_SECTOR}}</strong></span>
       </div>
+      <p class="section-text">Nome da empresa {{COMPANY_NAME_ORIGIN}}. O conteúdo abaixo foi extraído da página indicada e não foi verificado independentemente; confirme os dados antes de utilizá-los.</p>
     </header>
 
     <!-- Fatos Rápidos -->
     <div class="quick-facts-grid">
       <div class="fact-box">
-        <div class="fact-label">Fundação</div>
+        <div class="fact-label">Fundação (se identificada)</div>
         <div class="fact-value">{{FOUNDATION_YEAR}}</div>
       </div>
       <div class="fact-box">
-        <div class="fact-label">Porte / Funcionários</div>
+        <div class="fact-label">Porte / Funcionários (se identificado)</div>
         <div class="fact-value">{{EMPLOYEE_COUNT}}</div>
       </div>
       <div class="fact-box">
-        <div class="fact-label">Liderança / CEO</div>
+        <div class="fact-label">Liderança (se identificada)</div>
         <div class="fact-value">{{LEADERSHIP_NAME}}</div>
       </div>
       <div class="fact-box">
-        <div class="fact-label">Modelo de Negócio</div>
+        <div class="fact-label">Modelo de Negócio (se identificado)</div>
         <div class="fact-value">{{BUSINESS_MODEL}}</div>
       </div>
     </div>
 
     <!-- 1. Sobre a Empresa -->
     <section>
-      <h2 class="section-heading">1. Visão Geral & Proposta de Valor</h2>
+      <h2 class="section-heading">1. Descrição da Página</h2>
       <p class="section-text">{{ABOUT_COMPANY}}</p>
     </section>
 
     <!-- 2. História & Marcos -->
     <section>
-      <h2 class="section-heading">2. História & Trajetória</h2>
+      <h2 class="section-heading">2. História & Trajetória (se identificadas)</h2>
       <p class="section-text">{{COMPANY_HISTORY}}</p>
     </section>
 
     <!-- 3. Momento Atual & Notícias Recentes -->
     <section>
-      <h2 class="section-heading">3. Momento Atual, Crescimento & Notícias</h2>
+      <h2 class="section-heading">3. Momento Atual & Notícias (se identificados)</h2>
       <ul class="section-bullets">
         {{CURRENT_MOMENT_BULLETS}}
       </ul>
@@ -271,7 +272,7 @@
 
     <!-- 4. Produtos & Serviços Principais -->
     <section>
-      <h2 class="section-heading">4. Portfólio de Produtos & Soluções Core</h2>
+      <h2 class="section-heading">4. Títulos Encontrados na Página (não classificados como produtos)</h2>
       <ul class="section-bullets">
         {{PRODUCTS_BULLETS}}
       </ul>
@@ -279,7 +280,7 @@
 
     <!-- 5. Como Trabalham com IA & Tecnologia -->
     <section>
-      <h2 class="section-heading">5. Como Trabalham com IA & Inovação Tecnológica</h2>
+      <h2 class="section-heading">5. Menções a Tecnologia Encontradas na Página</h2>
       <p class="section-text">{{TECH_AND_AI_OVERVIEW}}</p>
       <ul class="section-bullets">
         {{TECH_AND_AI_BULLETS}}
@@ -288,7 +289,7 @@
 
     <!-- 6. Principais Clientes & Parceiros -->
     <section>
-      <h2 class="section-heading">6. Principais Parceiros & Clientes</h2>
+      <h2 class="section-heading">6. Clientes & Parceiros (se identificados)</h2>
       <ul class="section-bullets">
         {{CLIENTS_AND_PARTNERS_BULLETS}}
       </ul>
@@ -296,7 +297,7 @@
 
     <!-- 7. Dicas de Ouro & Perguntas para a Entrevista -->
     <div class="interview-tips-box">
-      <div class="tips-title">Dicas Estratégicas para Impressionar na Entrevista</div>
+      <div class="tips-title">Perguntas para validar informações na entrevista (sugestões, não fatos)</div>
       <ul class="tips-list">
         {{INTERVIEW_TIPS}}
       </ul>

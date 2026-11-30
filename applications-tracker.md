@@ -1,6 +1,6 @@
 # 📋 Rastreador de Candidaturas (Application Tracker)
 
-Este arquivo registra automaticamente todas as oportunidades processadas pelo comando `/new-opportunity`. Cada candidatura possui seu **Pacote Autônomo** armazenado dentro de `applications/<data>_<empresa>_<cargo>/`.
+Este arquivo registra as oportunidades processadas pelo comando `/new-opportunity`. Para novas candidaturas, o **Pacote Autônomo** fica em `reports/<empresa>/jobs/<ano-mes_slug-da-vaga>/`. Os links históricos abaixo permanecem apontando para os locais em que esses pacotes foram originalmente gerados.
 
 ---
 
@@ -13,13 +13,14 @@ Este arquivo registra automaticamente todas as oportunidades processadas pelo co
 
 ---
 
-## 📂 O Que Contém na Pasta de Cada Candidatura (`applications/`)
+## 📂 O Que Contém na Pasta de Cada Nova Candidatura (`reports/<empresa>/jobs/<vaga>/`)
 - `job-description.md` — Texto integral e original da vaga.
 - `company-context.md` — Contexto da empresa, nicho, modelo de negócio e notas enviadas.
 - `screening-questions.md` — Perguntas do formulário e respostas personalizadas para aquela vaga.
 - `resume.html` & `Curriculo_<Nome>.pdf` — Código semântico e PDF oficial A4.
 - `ats-audit.md` — Auditoria de pontuação ATS e análise de gaps.
 - `pitch-linkedin.md` — Mensagem pronta para abordagem ao Tech Recruiter ou Hiring Manager.
+- `fact-check.md` — Rastreabilidade das afirmações do currículo e respostas até as fontes factuais.
 
 ---
 

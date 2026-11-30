@@ -29,12 +29,12 @@ Os arquivos de template que implementam esse design são:
 
 ## Diretrizes de Ouro (Fidelidade aos Fatos)
 
-1. **Zero Alucinação:** Nunca invente empresas, tecnologias, datas, métricas ou responsabilidades que não constem expressamente em `career-knowledge.md`.
+1. **Zero Alucinação (bloqueante):** Use apenas fatos de `career-knowledge.md` ou fatos que o usuário confirmar explicitamente. A descrição da vaga, o contexto da empresa e currículos gerados anteriormente não comprovam experiência. Não transfira uma competência, responsabilidade ou métrica entre empresas/períodos. Se um requisito não tiver evidência, marque-o como lacuna; nunca o converta em experiência.
 2. **Customização Estratégica:** A adaptação consiste em:
-   - Escrever um **Resumo Profissional** cirúrgico conectando a bagagem de Lucas à dor principal da empresa contratante.
+   - Escrever um **Resumo Profissional** conectando a bagagem comprovada à vaga, sem afirmar como fato dores ou estratégias da empresa que não tenham fonte.
    - **Reordenar e destacar competências técnicas** (as ferramentas exigidas pela vaga devem vir em primeiro lugar dentro das categorias de `TECHNICAL SKILLS`).
-   - **Priorizar os bullet points e conquistas** mais alinhados aos requisitos da vaga (ex: se a vaga pede APIs governamentais e fintech, destacar a Finnet e métricas de 24x vendas; se pede Playwright e IA, destacar a Gazin Tech).
-   - Utilizar as palavras-chave da vaga para maximizar a pontuação em filtros ATS.
+   - **Priorizar os bullet points e conquistas** comprovados mais alinhados aos requisitos. Mantenha cada tecnologia, responsabilidade e métrica vinculada à empresa e ao período da fonte.
+   - Utilizar palavras-chave da vaga somente quando representarem competências ou experiência comprovadas. Não inserir tecnologias apenas porque aparecem como requisito.
 3. **Idioma:** Identificar o idioma da vaga (Português ou Inglês) e utilizar o respectivo template (`templates/resume-template-pt.html` ou `templates/resume-template-en.html`).
 
 ---
@@ -56,18 +56,18 @@ Os arquivos de template que implementam esse design são:
 ### 3. Seleção & Redação do Conteúdo Personalizado
 - **Resumo:** 3 a 4 linhas sintetizando os anos de experiência e a aderência exata aos desafios propostos na vaga.
 - **Competências:** Separadas por categorias (`Automation Frameworks`, `Languages`, `DevOps & CI/CD`, `Cloud & Observability`, `Tools & Management`), priorizando as ferramentas exigidas.
-- **Experiências:** 3 a 4 bullet points por empresa com foco em impacto mensurável, tecnologias aplicadas e resultados STAR.
+- **Experiências:** Selecione bullets concisos sustentados pela fonte. Use métricas somente quando documentadas para aquela experiência; não crie resultados para atingir uma quantidade fixa de bullets ou números.
 - **Formação & Idiomas:** B.S. in Software Engineering (Unifatecie) + Certificações + Idiomas (Inglês Avançado C1 e Português Nativo).
 
 ### 4. Geração do HTML
 - Carregar o template adequado (`templates/resume-template-pt.html` ou `templates/resume-template-en.html`).
 - Substituir os placeholders pelo conteúdo gerado.
-- Gravar o arquivo em `output/<empresa>-<cargo>/resume.html`.
+- Gravar o arquivo em `reports/<empresa>/jobs/<ano-mes_slug-da-vaga>/resume.html`, seguindo a topologia canônica do projeto.
 
 ### 5. Compilação para PDF
 - Executar o script de compilação:
   ```powershell
-  python scripts/generate_pdf.py "output/<empresa>-<cargo>/resume.html" "output/<empresa>-<cargo>/Curriculo_Lucas_Camargo.pdf"
+  python scripts/generate_pdf.py "reports/<empresa>/jobs/<ano-mes_slug-da-vaga>/resume.html" "reports/<empresa>/jobs/<ano-mes_slug-da-vaga>/Curriculo_Lucas_Camargo.pdf"
   ```
 - O script utiliza Google Chrome / Microsoft Edge em modo headless (`--headless=new --print-to-pdf`) para produzir um PDF com o visual idêntico ao `CV_English_Lucas_Camargo_QA.pdf`.
 

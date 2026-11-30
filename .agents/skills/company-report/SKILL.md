@@ -23,9 +23,11 @@ ou
 
 ---
 
-## 📋 Informações Cruciais Extraídas
+## 📋 Informações Extraídas e Limites de Evidência
 
-O agente e as ferramentas de Playwright extraem e estruturam:
+O agente e as ferramentas de Playwright podem extrair conteúdo visível da página consultada. Cada afirmação deve permanecer fiel ao texto encontrado e ser tratada como **não verificada independentemente**. Não complete lacunas com conhecimento geral, padrões do setor ou frases plausíveis. Registre a URL consultada e a data de análise.
+
+Quando a página não informar algo, escreva **“Não identificado nas fontes consultadas”**. Não deduza:
 1. **Sobre a Empresa:** Visão geral, missão e proposta de valor clara.
 2. **História:** Fundação, trajetória e marcos do negócio.
 3. **Momento Atual:** Crescimento recente, expansões, notícias de mercado ou rodadas.
@@ -34,6 +36,8 @@ O agente e as ferramentas de Playwright extraem e estruturam:
 6. **Principais Parceiros & Clientes:** Marcas atendidas e ecossistema parceiro.
 7. **Liderança & Estrutura:** Fundadores, C-level e porte estimado da equipe.
 8. **Cheat-Sheet para a Entrevista:** Dicas de conexão técnica e perguntas inteligentes para fazer ao entrevistador.
+
+Os itens 1–7 só podem ser apresentados como fatos se houver evidência textual na fonte. Títulos da página não devem ser classificados automaticamente como produtos, nem menções a tecnologia devem ser descritas como arquitetura ou estratégia da empresa. Perguntas sugeridas devem ser identificadas como sugestões, nunca como fatos.
 
 ---
 
